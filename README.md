@@ -16,3 +16,6 @@ Added:
 - Breakable windows
 - Ability to climb to the other side of a broken window to exit the house
 - Added collision to all walls so player can't walk through them
+
+### Video
+https://github.com/user-attachments/assets/a1e45375-7c7c-42da-a43b-084891b52890
