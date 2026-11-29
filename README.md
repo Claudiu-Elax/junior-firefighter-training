@@ -5,6 +5,14 @@ https://docs.google.com/document/d/1Jek1qCkvYxmDQVHY9BYVhTO0oZE2j0KAL_PkpjgC1gU/
 Laborator 5:
 https://docs.google.com/document/d/1qKyEQUJ9yBupBzFyy-4dUSDm9ksYAFqaqPkvJyGA4Qs/edit?usp=sharing
 
+Laborator week 7:
 Added:
 - Doors in the house can now be opened and closed in VR.
 - The player can walk through the house room by room instead of being blocked by closed doors.
+
+Laborator week 9:
+Added:
+- Fire vfx
+- Breakable windows
+- Ability to climb to the other side of a broken window to exit the house
+- Added collision to all walls so player can't walk through them
