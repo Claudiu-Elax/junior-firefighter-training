@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
 
 /// <summary>
@@ -14,6 +15,8 @@ using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
 ///  - Or hit it with any rigidbody (a thrown or swung tool) faster than <see cref="breakSpeed"/>.
 ///  - Or call <see cref="Break"/> from another script or a UnityEvent.
 /// Getting through: once broken, grab the empty frame from close up and you climb to the other side.
+/// Or lean into the opening and reach a hand through it (this works with a hand that is holding
+/// something, like the hose nozzle).
 /// </summary>
 [RequireComponent(typeof(XRSimpleInteractable))]
 public class BreakableWindow : MonoBehaviour
@@ -45,6 +48,17 @@ public class BreakableWindow : MonoBehaviour
     [Tooltip("Seconds the climb takes before the player arrives on the other side.")]
     [SerializeField] float climbDelay = 0.4f;
 
+    [Header("Climbing by leaning through")]
+    [Tooltip("Also climb when the player leans into the opening and reaches a hand through it. " +
+             "Works with a hand that is already holding something, such as the hose nozzle.")]
+    [SerializeField] bool climbByLeaningIn = true;
+    [Tooltip("The head must be within this distance of the opening, in metres.")]
+    [SerializeField] float leanHeadDistance = 0.6f;
+    [Tooltip("How far a hand must reach past the opening, in metres.")]
+    [SerializeField] float leanHandDepth = 0.15f;
+    [Tooltip("Seconds the lean must be held, so brushing past the window doesn't climb.")]
+    [SerializeField] float leanHoldTime = 0.35f;
+
     [Header("Audio (optional)")]
     [SerializeField] AudioClip hitSound;
     [SerializeField] AudioClip breakSound;
@@ -59,8 +73,14 @@ public class BreakableWindow : MonoBehaviour
     TeleportationProvider teleporter;
     int hits;
     bool climbing;
+    float leanTimer;
+    XRBaseInputInteractor[] hands;
+    Bounds opening;
 
     public bool IsBroken { get; private set; }
+    public bool IsClimbing => climbing;
+    /// <summary>0 to 1 while the player leans through the opening; 1 starts the climb.</summary>
+    public float LeanProgress => leanHoldTime > 0f ? Mathf.Clamp01(leanTimer / leanHoldTime) : 0f;
 
     void Awake()
     {
@@ -68,7 +88,53 @@ public class BreakableWindow : MonoBehaviour
         glassCollider = GetComponent<Collider>();
         glassRenderer = GetComponent<Renderer>();
         teleporter = FindFirstObjectByType<TeleportationProvider>();
+        // Include inactive ones: the rig only switches the controllers on once it detects them.
+        hands = FindObjectsByType<XRBaseInputInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        // Recorded now, while the glass still renders; windows don't move.
+        opening = glassRenderer != null ? glassRenderer.bounds : new Bounds(transform.position, Vector3.one);
         EnsureLandingPoints();
+    }
+
+    void Update()
+    {
+        if (!IsBroken || climbing || !climbByLeaningIn || glassRenderer == null || Camera.main == null)
+        {
+            leanTimer = 0f;
+            return;
+        }
+
+        leanTimer = IsLeaningThrough() ? leanTimer + Time.deltaTime : 0f;
+        if (leanTimer >= leanHoldTime)
+        {
+            leanTimer = 0f;
+            ClimbThrough();
+        }
+    }
+
+    /// <summary>
+    /// True when the head is right at the opening and a hand reaches through it to the far side.
+    /// </summary>
+    bool IsLeaningThrough()
+    {
+        var bounds = opening;
+        int normalAxis = bounds.size.x < bounds.size.z ? 0 : 2;
+        int sideAxis = 2 - normalAxis;
+
+        var head = Camera.main.transform.position - bounds.center;
+        if (Mathf.Abs(head[normalAxis]) > leanHeadDistance) return false;
+        if (Mathf.Abs(head[sideAxis]) > bounds.extents[sideAxis] + 0.3f) return false;
+        float headSide = Mathf.Sign(head[normalAxis]);
+
+        foreach (var hand in hands)
+        {
+            if (hand == null || !hand.isActiveAndEnabled) continue;
+            var p = hand.transform.position - bounds.center;
+            bool insideOpening = Mathf.Abs(p[sideAxis]) <= bounds.extents[sideAxis]
+                                 && Mathf.Abs(p.y) <= bounds.extents.y;
+            bool reachedThrough = Mathf.Sign(p[normalAxis]) != headSide && Mathf.Abs(p[normalAxis]) >= leanHandDepth;
+            if (insideOpening && reachedThrough) return true;
+        }
+        return false;
     }
 
     void OnEnable() => interactable.selectEntered.AddListener(OnSelected);
@@ -132,7 +198,7 @@ public class BreakableWindow : MonoBehaviour
         yield return new WaitForSeconds(climbDelay);
 
         // The glass mesh's pivot is not its middle, so use the renderer's bounds.
-        var glassCenter = glassRenderer != null ? glassRenderer.bounds.center : transform.position;
+        var glassCenter = opening.center;
         var head = Camera.main != null ? Camera.main.transform.position : glassCenter;
         // Compare on the ground plane only: the landing points sit at floor level, far below the glass.
         var toHead = Vector3.ProjectOnPlane(head - glassCenter, Vector3.up);
