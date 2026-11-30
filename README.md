@@ -10,7 +10,7 @@ Added:
 - Doors in the house can now be opened and closed in VR.
 - The player can walk through the house room by room instead of being blocked by closed doors.
 
-Laborator week 10:
+Laborator week 9:
 Added:
 - Fire vfx
 - Breakable windows
