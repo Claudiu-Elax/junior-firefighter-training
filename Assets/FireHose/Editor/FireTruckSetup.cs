@@ -17,7 +17,8 @@ public static class FireTruckSetup
 
     // The long side of the house with the kitchen and living-room windows faces +Z.
     static readonly Vector3 ParkingSpot = new Vector3(-1.5f, 0f, 11.5f);
-    const float GroundY = -0.03f;
+    // Top of the OutsideGround plane, kept just below the house's lowest floor (-0.045).
+    const float GroundY = -0.06f;
 
     [MenuItem("Tools/Junior Firefighter/Place Fire Truck With Hose")]
     public static void PlaceTruck()
@@ -54,6 +55,7 @@ public static class FireTruckSetup
                 filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
 
         BuildHose(truck);
+        FireEquipmentSetup.AddWaterSystem(truck);
 
         // Left unsaved on purpose, so it never saves other unsaved edits in the scene by surprise.
         EditorSceneManager.MarkSceneDirty(truck.scene);
