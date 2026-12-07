@@ -41,6 +41,19 @@ public class FireHose : MonoBehaviour
     [SerializeField] float dockRadius = 0.6f;
     [SerializeField] float reelInSpeed = 4f;
 
+    [Header("Water")]
+    [Tooltip("Seconds from opening the supply valve until water reaches the nozzle.")]
+    [SerializeField] float fillTime = 1.5f;
+    [Tooltip("Radius of the hose once it is full of water.")]
+    [SerializeField] float chargedRadius = 0.045f;
+    [Tooltip("Metres off the reel for full pressure. Less than this and the stream is weaker.")]
+    [SerializeField] float fullRunOutLength = 12f;
+    [Tooltip("Pressure (0 to 1) with the hose still almost all on the reel.")]
+    [SerializeField, Range(0f, 1f)] float minimumPressure = 0.45f;
+    [Tooltip("Fired when the line is charged, with how many metres had been run off the reel.")]
+    public UnityEngine.Events.UnityEvent<float> onCharged;
+    public UnityEngine.Events.UnityEvent onDrained;
+
     [Header("Look and simulation")]
     [SerializeField] float hoseRadius = 0.035f;
     [SerializeField] int segments = 90;
@@ -65,14 +78,46 @@ public class FireHose : MonoBehaviour
     SphereCollider probe;
     Rigidbody nozzleBody;
 
+    bool charged;
+    float chargedAt;
+    float radius;
+
     public bool IsDocked => docked;
     public float PaidOutLength => length;
+    public float MaxLength => maxLength;
+
+    /// <summary>The supply valve is open and the hose is full (or filling).</summary>
+    public bool IsCharged => charged;
+
+    /// <summary>Water has reached the nozzle, so opening it sprays.</summary>
+    public bool HasWater => charged && Time.time - chargedAt >= fillTime;
+
+    /// <summary>
+    /// How much of the pump's pressure reaches the nozzle, 0 to 1. Hose still wound on the
+    /// drum loses pressure to friction, so crews run it off the reel before charging. Pulling
+    /// more hose off afterwards brings the pressure back up.
+    /// </summary>
+    public float Pressure => Mathf.Lerp(minimumPressure, 1f, Mathf.InverseLerp(dockedLength, fullRunOutLength, length));
+
+    /// <summary>
+    /// Opens or closes the water supply. The hose can still be pulled while charged, but the
+    /// less of it is off the reel, the weaker the stream (see <see cref="Pressure"/>).
+    /// </summary>
+    public void SetCharged(bool value)
+    {
+        if (value == charged) return;
+        charged = value;
+        chargedAt = Time.time;
+        if (charged) onCharged?.Invoke(length);
+        else onDrained?.Invoke();
+    }
 
     void Awake()
     {
         nozzleBody = nozzle.GetComponent<Rigidbody>();
         dockedLength = Vector3.Distance(reelExit.position, dockPoint.position) + 0.3f;
         length = dockedLength;
+        radius = hoseRadius;
 
         CreateMesh();
         CreateProbe();
@@ -80,7 +125,8 @@ public class FireHose : MonoBehaviour
         ResetRope();
     }
 
-    readonly OneHandOnlyFilter oneHandOnly = new OneHandOnlyFilter();
+    // While one hand holds the nozzle the other ignores it (see HeldByOneHand).
+    readonly HeldByOneHand.Filter oneHandOnly = new HeldByOneHand.Filter();
 
     void OnEnable()
     {
@@ -96,25 +142,6 @@ public class FireHose : MonoBehaviour
         nozzle.selectExited.RemoveListener(OnReleased);
         nozzle.hoverFilters.Remove(oneHandOnly);
         nozzle.selectFilters.Remove(oneHandOnly);
-    }
-
-    /// <summary>
-    /// While one hand holds the nozzle, the other hand ignores it. Otherwise pressing grip with
-    /// the free hand next to the nozzle (say, on a window frame) would take the nozzle across
-    /// instead of grabbing what that hand is actually on.
-    /// </summary>
-    class OneHandOnlyFilter : IXRHoverFilter, IXRSelectFilter
-    {
-        public bool canProcess => true;
-
-        public bool Process(IXRHoverInteractor interactor, IXRHoverInteractable interactable) =>
-            !(interactable is IXRSelectInteractable selectable) || IsFreeOrMine(interactor as IXRSelectInteractor, selectable);
-
-        public bool Process(IXRSelectInteractor interactor, IXRSelectInteractable interactable) =>
-            IsFreeOrMine(interactor, interactable);
-
-        static bool IsFreeOrMine(IXRSelectInteractor interactor, IXRSelectInteractable interactable) =>
-            !interactable.isSelected || (interactor != null && interactable.interactorsSelecting.Contains(interactor));
     }
 
     void Start() => Dock();
@@ -167,7 +194,14 @@ public class FireHose : MonoBehaviour
     void UpdateLength(float dt)
     {
         float before = length;
-        if (docked)
+        // The hose swells as it fills with water and goes slack again when drained.
+        radius = Mathf.MoveTowards(radius, charged ? chargedRadius : hoseRadius, dt * 0.02f);
+
+        if (docked && charged)
+        {
+            // A charged line is not wound back onto the reel; close the valve first.
+        }
+        else if (docked)
         {
             length = Mathf.MoveTowards(length, dockedLength, reelInSpeed * dt);
         }
@@ -350,7 +384,7 @@ public class FireHose : MonoBehaviour
             {
                 float angle = s / (float)radialSides * Mathf.PI * 2f;
                 var normal = side * Mathf.Cos(angle) + up * Mathf.Sin(angle);
-                vertices[i * radialSides + s] = points[i] + normal * hoseRadius;
+                vertices[i * radialSides + s] = points[i] + normal * radius;
                 normals[i * radialSides + s] = normal;
             }
         }
