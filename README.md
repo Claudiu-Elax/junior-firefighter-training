@@ -1,3 +1,4 @@
+
 # junior-firefighter-training
 IMR Group 4
 Laborator 4:
@@ -31,6 +32,7 @@ Added:
 
 ### Video
 
+https://github.com/user-attachments/assets/0751874c-ece4-40be-abe0-1c37bf7d6619
 
 
 
