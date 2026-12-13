@@ -104,9 +104,17 @@ public class FireExtinguisher : MonoBehaviour
         }
     }
 
-    void OnSqueeze(ActivateEventArgs args) => squeezing.Add(args.interactorObject);
+    // With a headset: hold the trigger to squeeze. In the device simulator: click to start, click to stop.
+    void OnSqueeze(ActivateEventArgs args)
+    {
+        if (SimulatorControls.Active && squeezing.Count > 0) squeezing.Clear();
+        else squeezing.Add(args.interactorObject);
+    }
 
-    void OnRelease(DeactivateEventArgs args) => squeezing.Remove(args.interactorObject);
+    void OnRelease(DeactivateEventArgs args)
+    {
+        if (!SimulatorControls.Active) squeezing.Remove(args.interactorObject);
+    }
 
     void OnLetGo(SelectExitEventArgs args)
     {

@@ -136,6 +136,7 @@ public static class FireEquipmentSetup
 
         var grab = root.AddComponent<XRGrabInteractable>();
         root.AddComponent<HeldByOneHand>();
+        root.AddComponent<KeepInHandInSimulator>();
         UseOnlyColliders(grab, capsule);
         grab.attachTransform = grip;
         grab.useDynamicAttach = false;
@@ -228,6 +229,7 @@ public static class FireEquipmentSetup
 
         var grab = nozzle.AddComponent<XRGrabInteractable>();
         nozzle.AddComponent<HeldByOneHand>();
+        nozzle.AddComponent<KeepInHandInSimulator>();
         UseOnlyColliders(grab, box);
         grab.attachTransform = grip;
         grab.useDynamicAttach = false;
@@ -317,6 +319,7 @@ public static class FireEquipmentSetup
         renderer.renderMode = ParticleSystemRenderMode.Stretch;
         renderer.velocityScale = 0.03f;
         renderer.lengthScale = 1.5f;
+        LadderAndFireSetup.AddSprayReach(ps, power: 1f, startRadius: 0.12f, spread: 0.05f);
         return ps;
     }
 
@@ -350,6 +353,7 @@ public static class FireEquipmentSetup
         FadeOut(ps);
         Collide(ps, dampen: 0.85f, lifetimeLoss: 0.1f);
         Render(ps, MakeParticleMaterial("M_PowderSpray", new Color(1f, 1f, 1f, 0.7f)));
+        LadderAndFireSetup.AddSprayReach(ps, power: 1.6f, startRadius: 0.15f, spread: 0.25f);
         return ps;
     }
 
