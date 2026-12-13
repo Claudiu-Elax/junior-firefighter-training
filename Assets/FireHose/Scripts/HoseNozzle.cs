@@ -57,9 +57,13 @@ public class HoseNozzle : MonoBehaviour
         SetFlowing(false);
     }
 
-    void OnTriggerPressed(ActivateEventArgs args) => triggerHeld = true;
+    // With a headset: hold the trigger to spray. In the device simulator: click to start, click to stop.
+    void OnTriggerPressed(ActivateEventArgs args) => triggerHeld = SimulatorControls.Active ? !triggerHeld : true;
 
-    void OnTriggerReleased(DeactivateEventArgs args) => triggerHeld = false;
+    void OnTriggerReleased(DeactivateEventArgs args)
+    {
+        if (!SimulatorControls.Active) triggerHeld = false;
+    }
 
     // Dropping the nozzle shuts it, as a real nozzle should never be left flowing.
     void OnLetGo(SelectExitEventArgs args) => triggerHeld = false;

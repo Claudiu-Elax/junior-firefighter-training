@@ -14,6 +14,9 @@ public class FireLightFlicker : MonoBehaviour
     Light fireLight;
     float seed;
 
+    /// <summary>0 to 1: how strongly the fire is burning. Set by <see cref="FireSource"/>.</summary>
+    public float Scale { get; set; } = 1f;
+
     void Awake()
     {
         fireLight = GetComponent<Light>();
@@ -23,6 +26,7 @@ public class FireLightFlicker : MonoBehaviour
     void Update()
     {
         float noise = Mathf.PerlinNoise(seed, Time.time * speed) * 2f - 1f;
-        fireLight.intensity = baseIntensity * (1f + noise * flicker);
+        fireLight.intensity = baseIntensity * Scale * (1f + noise * flicker);
+        fireLight.enabled = Scale > 0.001f;
     }
 }

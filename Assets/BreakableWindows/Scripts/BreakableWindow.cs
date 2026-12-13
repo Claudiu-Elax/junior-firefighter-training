@@ -147,6 +147,9 @@ public class BreakableWindow : MonoBehaviour
         bool closeEnough = glassCollider == null
             || Vector3.Distance(glassCollider.ClosestPoint(hand.position), hand.position) <= maxReach;
 
+        // In the device simulator grip toggles; let go again so every G press counts as a strike.
+        SimulatorControls.ReleaseAfterPress(this, args.interactorObject, interactable);
+
         if (!closeEnough) return;
 
         if (IsBroken) ClimbThrough();
@@ -206,6 +209,9 @@ public class BreakableWindow : MonoBehaviour
         bool playerIsInside = Vector3.Dot(toHead, toInside) > 0f;
         var target = playerIsInside ? outsidePoint : insidePoint;
 
+        // Coming off a ladder: let go of the rungs, or the climb would hold the player in place.
+        LetGoOfClimbables();
+
         teleporter.QueueTeleportRequest(new TeleportRequest
         {
             destinationPosition = FindGround(target.position),
@@ -215,6 +221,21 @@ public class BreakableWindow : MonoBehaviour
 
         climbing = false;
         onClimbedThrough?.Invoke();
+    }
+
+    void LetGoOfClimbables()
+    {
+        foreach (var hand in hands)
+        {
+            if (hand == null || !(hand is IXRSelectInteractor selector) || selector.interactablesSelected.Count == 0) continue;
+            for (int i = selector.interactablesSelected.Count - 1; i >= 0; i--)
+            {
+                var held = selector.interactablesSelected[i];
+                bool onLadder = held is UnityEngine.XR.Interaction.Toolkit.Locomotion.Climbing.ClimbInteractable
+                                || (held is Component c && c.GetComponentInParent<RescueLadder>() != null);
+                if (onLadder) hand.interactionManager.SelectExit(selector, held);
+            }
+        }
     }
 
     static Vector3 FindGround(Vector3 point)

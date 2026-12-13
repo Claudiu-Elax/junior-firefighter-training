@@ -145,6 +145,7 @@ public static class FireTruckSetup
         grip.localPosition = new Vector3(0f, 0f, -0.06f);
 
         var grab = nozzle.AddComponent<XRGrabInteractable>();
+        nozzle.AddComponent<KeepInHandInSimulator>();
         grab.attachTransform = grip;
         grab.useDynamicAttach = false;
         grab.throwOnDetach = false;

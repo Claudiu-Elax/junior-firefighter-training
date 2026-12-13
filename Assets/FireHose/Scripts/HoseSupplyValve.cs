@@ -44,6 +44,9 @@ public class HoseSupplyValve : MonoBehaviour
 
     void OnPressed(SelectEnterEventArgs args)
     {
+        // In the device simulator grip toggles; let go again so every G press works the valve.
+        SimulatorControls.ReleaseAfterPress(this, args.interactorObject, interactable);
+
         // Only from close up, so the long ray can't work the valve from across the yard.
         var hand = args.interactorObject.GetAttachTransform(interactable).position;
         var col = GetComponent<Collider>();
