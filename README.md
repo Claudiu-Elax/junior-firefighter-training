@@ -25,13 +25,21 @@ Added:
 -Fire hose now can spray water
 -Needs to flip a lever on the side of the truck to get water
 
-
+- Laborator week 11 Added:
+- Ladder that the player can use to climb to the second floor instead of using the stair
+- The fire now becomes smaller and eventually dies if it's sprayed with water
 
 ### Video
-https://github.com/user-attachments/assets/a1e45375-7c7c-42da-a43b-084891b52890
 
-https://github.com/user-attachments/assets/7d5a3e49-e597-438d-8271-18e345586f95
 
-https://github.com/user-attachments/assets/addc1ad4-637c-44d6-be0d-af2c4c92550c
+
+
+
+
+
+
+
+
+
 
 
