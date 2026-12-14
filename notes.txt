@@ -1,0 +1,60 @@
+Firefighting Research & Gameplay Notes
+
+1. Intervention Procedures
+
+Source: ISU 01 – Intervention Instructions (https://www.axisfire.ro/media/ebzpsexe/isu_01.pdf)
+
+- Upon arrival, firefighters assess the situation: fire development, victims, dangerous substances, actions already taken and available resources.
+- Hoses are deployed in the required directions and connected to the water supply.
+- The environment must be assessed for potential hazards: smoke and flame behaviour, structural damage, electrical hazards, high temperatures and gas leaks.
+- Intervention priorities are:
+  1. Rescue people and protect dangerous or valuable materials.
+  2. Stop the fire from spreading and protect neighbouring structures.
+  3. Extinguish the fire.
+
+Game implementation: The house-fire scenario will begin with a situation briefing over the radio, providing information about the incident. The player will then assess the environment, identify hazards and prepare the equipment before attempting to extinguish the fire.
+
+2. Hose Operation and Water Application
+
+Source: FSRI – Hose Stream Mechanics (https://training.fsri.org/resources/3/hose-stream-mechanics-hands-on-training-toolkit/192/hose-stream-mechanics-introduction)
+
+- Different nozzle settings produce different water streams, such as straight and fog streams, with different coverage and cooling characteristics.
+- Water application should account for the area being cooled and the behaviour of the fire.
+- Circular water application can improve surface coverage and cooling.
+- Fog streams can influence airflow and should not be treated as interchangeable with straight streams.
+- Hydraulic ventilation uses a water stream to help remove smoke through an opening.
+
+Game implementation: The training area will teach the player how to connect to a hydrant, deploy and connect hoses, and operate the nozzle. Different nozzle settings can be implemented as simple gameplay options with different coverage characteristics.
+
+3. Fire Suppression
+
+Fire suppression can be divided into five stages:
+
+1. Fire attack: Applying water to reduce fire intensity.
+2. Fire control: Preventing further fire growth and spread.
+3. Extinguishment: Eliminating active combustion.
+4. Overhaul: Checking for hidden fires and remaining hot spots.
+5. Monitoring: Ensuring the fire does not reignite.
+
+A fire is not necessarily completely extinguished when its visible flames disappear. Remaining heat and hidden burning materials must also be considered.
+
+Game implementation: The fire will have both visible flames and residual heat. After extinguishing the visible fire, the player will need to inspect affected areas and identify remaining hot spots.
+
+4. Firefighter Safety
+
+- Firefighters use protective equipment, including helmets, protective clothing, gloves and self-contained breathing apparatus (SCBA).
+- SCBA provides breathable air in dangerous environments, making air supply monitoring important.
+- Thermal imaging can help identify hot spots, hidden fires and temperature changes.
+- Smoke movement and ventilation must be considered during firefighting operations.
+
+Game implementation: Basic safety mechanics could include limited breathing air and reduced visibility caused by smoke. Thermal imaging and ventilation can be considered optional features for future development.
+
+5. Additional Features for Future Development
+
+- Search and rescue: locating and evacuating people trapped inside buildings.
+- NPC firefighters and radio communication.
+- Thermal imaging.
+- Smoke ventilation and management.
+- Fire propagation between rooms and objects.
+
+These features are not essential for the initial version but could make the simulation more realistic.
